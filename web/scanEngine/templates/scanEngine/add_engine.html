@@ -140,7 +140,6 @@ fetch_url: {
     'gospider',
     'hakrawler',
     'waybackurls',
-    'gospider',
     'katana',
     'gau'
   ],
@@ -170,7 +169,7 @@ vulnerability_scan: {
     # 'tags': [],
     # 'templates': [],
     # 'custom_templates': [],
-    'use_conf': false,
+    'use_nuclei_config': false,
     'severities': [
       'unknown',
       'info',
@@ -198,6 +197,7 @@ screenshot: {
   'timeout': 10,
   'threads': 40
 }
+#custom_headers: ['Foo: Bar', 'X-Forwarded-For: 127.0.0.1']
 `;
 });
 </script>

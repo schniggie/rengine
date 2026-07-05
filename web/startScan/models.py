@@ -1,5 +1,6 @@
 from urllib.parse import urlparse
 from django.apps import apps
+from django.contrib.auth.models import User
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.utils import timezone
@@ -45,6 +46,29 @@ class ScanHistory(models.Model):
 	employees = models.ManyToManyField('Employee', related_name='employees', blank=True)
 	buckets = models.ManyToManyField('S3Bucket', related_name='buckets', blank=True)
 	dorks = models.ManyToManyField('Dork', related_name='dorks', blank=True)
+	initiated_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='initiated_scans', blank=True, null=True)
+	aborted_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='aborted_scans')
+	# scan related configs, prefix config fields with cfg_
+	cfg_out_of_scope_subdomains = ArrayField(
+		models.CharField(max_length=200),
+		blank=True,
+		null=True,
+		default=list
+	)
+	cfg_starting_point_path = models.CharField(max_length=200, blank=True, null=True)
+	cfg_excluded_paths = ArrayField(
+		models.CharField(max_length=200),
+		blank=True,
+		null=True,
+		default=list
+	)
+	cfg_imported_subdomains = ArrayField(
+		models.CharField(max_length=200),
+		blank=True,
+		null=True,
+		default=list
+	)
+
 
 	def __str__(self):
 		return self.domain.name
@@ -258,6 +282,13 @@ class Subdomain(models.Model):
 	@property
 	def get_vulnerabilities(self):
 		vulns = Vulnerability.objects.filter(subdomain__name=self.name)
+		if self.scan_history:
+			vulns = vulns.filter(scan_history=self.scan_history)
+		return vulns
+
+	@property
+	def get_vulnerabilities_without_info(self):
+		vulns = Vulnerability.objects.filter(subdomain__name=self.name).exclude(severity=0)
 		if self.scan_history:
 			vulns = vulns.filter(scan_history=self.scan_history)
 		return vulns
